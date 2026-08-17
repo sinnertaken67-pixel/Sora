@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile</title>
+<style>
+  :root {
+    --bg: #000000;
+    --white: #ffffff;
+    --text-primary: #ffffff;
+    --text-secondary: rgba(255,255,255,0.55);
+    --border-subtle: rgba(255,255,255,0.14);
+    --border-strong: rgba(255,255,255,0.28);
+    --glyph-blue: #02a9db;
+    --sidebar-width: 76px;
+    --sidebar-gap: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 1672px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 28px 20px;
+  }
+
+  .invites-pill {
+    background: #ededee;
+    color: #0a0a0a;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+  }
+
+  .settings-btn {
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+
+  .settings-btn svg { width: 22px; height: 22px; }
+
+  hr.top-rule {
+    border: none;
+    border-top: 1px solid var(--border-subtle);
+    margin: 0;
+  }
+
+  /* Avatar */
+  .avatar-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 64px;
+  }
+
+  .avatar-wrap {
+    position: relative;
+    width: 128px;
+    height: 128px;
+  }
+
+  .avatar-circle {
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .avatar-circle svg { width: 92px; height: 92px; }
+
+  .edit-badge {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #000000;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 0 0 2px #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .edit-badge svg { width: 14px; height: 14px; }
+
+  /* Stats */
+  .stats-row {
+    display: flex;
+    gap: 76px;
+    justify-content: center;
+    padding-top: 34px;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .stat-number {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .stat-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  /* Action buttons */
+  .actions-row {
+    display: flex;
+    gap: 22px;
+    justify-content: center;
+    padding-top: 30px;
+    padding-inline: 28px;
+  }
+
+  .action-btn {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 15px 0;
+    width: 460px;
+    max-width: 100%;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .action-btn:hover { background: rgba(255,255,255,0.06); }
+
+  /* Tabs */
+  .tabs-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 40px 28px 0;
+  }
+
+  .tab {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0 0 16px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .tab.active {
+    color: var(--text-primary);
+  }
+
+  .tab.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--white);
+    border-radius: 2px;
+  }
+
+  hr.tabs-rule {
+    border: none;
+    border-top: 1px solid var(--border-subtle);
+    margin: 0 28px;
+  }
+
+  /* Empty state */
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 96px 24px 140px;
+    gap: 4px;
+  }
+
+  .empty-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    border: 1.5px dashed var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+
+  .empty-icon svg { width: 22px; height: 22px; }
+
+  .empty-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+
+  .empty-subtitle {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin: 0 0 22px;
+  }
+
+  .create-btn {
+    background: #ffffff;
+    color: #000000;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 34px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .create-btn:hover { background: #e9e9e9; }
+
+  /* ===== Sidebar (grafted 1:1 from Sora.html) ===== */
+  .w-\[var\(--sidebar-width\)\].flex-shrink-0 {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+  }
+
+  main.relative.flex {
+    position: relative;
+    display: flex;
+    max-height: 100vh;
+    min-height: 100vh;
+  }
+
+  .fixed.left-0.top-0.z-50 {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 50;
+    height: 100%;
+    max-height: 100vh;
+    min-height: 100vh;
+    width: var(--sidebar-width);
+    padding-block: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: auto;
+  }
+
+  .fixed.left-0.top-0.z-50 a,
+  .fixed.left-0.top-0.z-50 button {
+    padding: 14px;
+    color: var(--text-primary);
+    background: none;
+    border: none;
+    text-decoration: none;
+    cursor: pointer;
+    display: block;
+    opacity: 0.5;
+    transition: opacity .15s;
+  }
+
+  .fixed.left-0.top-0.z-50 a[aria-current="page"] {
+    opacity: 1;
+  }
+
+  .fixed.left-0.top-0.z-50 a:hover,
+  .fixed.left-0.top-0.z-50 a:focus-visible,
+  .fixed.left-0.top-0.z-50 button:hover,
+  .fixed.left-0.top-0.z-50 button:focus-visible {
+    opacity: 1;
+  }
+
+  .fixed.left-0.top-0.z-50 svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+
+  .fixed.left-0.top-0.z-50 a[aria-label="Home"] svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .fixed.left-0.top-0.z-50 .flex.flex-col.items-center.gap-2 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .fixed.left-0.top-0.z-50 .rounded-full {
+    border-radius: 9999px;
+  }
+
+  .fixed.left-0.top-0.z-50 .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .fixed.left-0.top-0.z-50 .hidden { display: none; }
+  .fixed.left-0.top-0.z-50 button:hover .group-hover\:inline,
+  .fixed.left-0.top-0.z-50 button:focus-visible .group-focus-visible\:inline {
+    display: inline;
+  }
+  .fixed.left-0.top-0.z-50 button:hover .group-hover\:hidden,
+  .fixed.left-0.top-0.z-50 button:focus-visible .group-focus-visible\:hidden {
+    display: none;
+  }
+
+  /* Content column sits beside the fixed sidebar */
+  .content-column {
+    flex: 1;
+    min-width: 0;
+    max-height: 100vh;
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+
+  @media (max-width: 640px) {
+    .stats-row { gap: 40px; }
+    .actions-row { flex-direction: column; align-items: center; padding-inline: 20px; }
+    .action-btn { width: 100%; }
+    .tabs-row { padding-inline: 20px; }
+  }
+</style>
+</head>
+
+<style>
+/* Profile prototype enhancements */
+.content-column{overflow-y:auto!important}
+.page{max-width:1400px!important}
+.profile-main{padding-bottom:90px}
+.profile-main .topbar{padding:24px 28px 20px}
+.profile-main .avatar-section{padding-top:54px}
+.profile-main .stats-row{gap:76px}
+.profile-main .actions-row{padding-top:28px}
+.profile-main .action-btn{width:420px}
+.profile-main .tabs-row{max-width:1040px;margin:0 auto;padding-top:42px}
+.profile-main .tabs-row .tab{min-width:120px;text-align:center}
+.profile-main .tabs-rule{max-width:1040px;margin:0 auto}
+.profile-main .tab-panel{max-width:1040px;margin:0 auto;padding:34px 28px 80px}
+.profile-main .tab-panel[hidden]{display:none!important}
+
+/* Draft/post grids */
+.media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.media-card{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#101010;border:1px solid rgba(255,255,255,.10);cursor:pointer}
+.media-card video,.media-card img{width:100%;height:100%;object-fit:cover;display:block}
+.media-card .card-gradient{position:absolute;inset:auto 0 0;padding:40px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.8));pointer-events:none}
+.media-card .card-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.media-card .draft-badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);padding:6px 9px;border-radius:999px;font-size:12px;font-weight:650}
+.media-card .play-chip{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.68);display:grid;place-items:center}
+.media-card .play-chip svg{width:14px;height:14px;margin-left:2px}
+
+.empty-panel{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 20px}
+.empty-panel .empty-icon{margin-bottom:16px}
+.empty-panel h2{margin:0 0 7px;font-size:20px}
+.empty-panel p{margin:0 0 22px;color:var(--text-secondary);font-size:14px}
+.count-note{color:var(--text-secondary);font-size:13px;margin:0 0 18px}
+
+/* Upload / draft editor */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);z-index:1000;display:none;align-items:center;justify-content:center;padding:24px}
+.modal-backdrop.open{display:flex}
+.modal{width:min(980px,100%);max-height:min(88vh,900px);overflow:auto;background:#0b0b0c;border:1px solid rgba(255,255,255,.13);border-radius:20px;box-shadow:0 30px 100px rgba(0,0,0,.55)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.10)}
+.modal-head h3{margin:0;font-size:16px}
+.icon-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:#121214;color:#fff;cursor:pointer;display:grid;place-items:center}
+.modal-body{padding:20px}
+.editor-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:20px}
+.video-stage{background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;border:1px solid rgba(255,255,255,.08)}
+.video-stage video{width:100%;height:100%;object-fit:contain;background:#000}
+.editor-side{display:flex;flex-direction:column;gap:12px}
+.editor-side label{font-size:13px;color:rgba(255,255,255,.7)}
+.editor-side textarea{width:100%;min-height:180px;resize:vertical;background:#111113;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:13px;font:inherit;outline:none}
+.editor-side textarea:focus{border-color:rgba(255,255,255,.35)}
+.editor-actions{display:flex;gap:10px;margin-top:auto}
+.btn{border:1px solid rgba(255,255,255,.16);background:#151517;color:#fff;border-radius:999px;padding:11px 16px;font-weight:650;cursor:pointer}
+.btn.primary{background:#fff;color:#000;border-color:#fff}
+.btn.danger{color:#ffb8b8}
+.file-drop{border:1px dashed rgba(255,255,255,.25);border-radius:14px;padding:34px;text-align:center;cursor:pointer;background:#0d0d0f}
+.file-drop:hover{background:#111113}
+.file-drop strong{display:block;margin-bottom:6px}
+.file-drop span{font-size:13px;color:var(--text-secondary)}
+#videoInput{display:none}
+
+/* Posted video viewer */
+.viewer .modal{width:min(1100px,100%)}
+.viewer-body{display:grid;grid-template-columns:minmax(0,1.5fr) 320px;min-height:520px}
+.viewer-video{background:#000;display:flex;align-items:center;justify-content:center;min-height:520px}
+.viewer-video video{width:100%;height:100%;max-height:75vh;object-fit:contain;background:#000}
+.viewer-info{padding:20px;display:flex;flex-direction:column;gap:14px;border-left:1px solid rgba(255,255,255,.10)}
+.viewer-description{font-size:14px;line-height:1.5;color:#eee;white-space:pre-wrap}
+.social-row{display:flex;gap:9px;align-items:center}
+.social-btn{border:1px solid rgba(255,255,255,.14);background:#121214;color:#fff;border-radius:999px;padding:9px 13px;cursor:pointer;font-size:13px}
+.social-btn.liked{background:#fff;color:#000}
+.comments{margin-top:auto;border-top:1px solid rgba(255,255,255,.10);padding-top:14px}
+.comments h4{margin:0 0 10px;font-size:13px}
+.comment-list{max-height:160px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.comment-item{font-size:13px;color:#ddd;background:#111113;border-radius:9px;padding:8px 10px}
+.comment-form{display:flex;gap:7px}
+.comment-form input{min-width:0;flex:1;background:#111113;border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:9px 12px;outline:none}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(12px);background:#fff;color:#000;padding:11px 16px;border-radius:999px;font-size:13px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:1200}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:850px){
+  .media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .editor-layout,.viewer-body{grid-template-columns:1fr}
+  .viewer-info{border-left:0;border-top:1px solid rgba(255,255,255,.10)}
+  .viewer-video{min-height:300px}
+}
+@media (max-width:640px){
+  .media-grid{grid-template-columns:1fr}
+  .profile-main .stats-row{gap:32px}
+  .profile-main .actions-row{flex-direction:column}
+  .profile-main .action-btn{width:min(100%,460px)}
+  .profile-main .tabs-row{padding-inline:12px}
+  .profile-main .tab-panel{padding-inline:14px}
+}
+</style>
+<body>
+<main class="relative flex">
+
+<main class="relative flex">
+<div class="w-[var(--sidebar-width)] flex-shrink-0"></div><div class="fixed left-0 top-0 z-50 h-full max-h-screen min-h-screen w-[var(--sidebar-width)] py-0.5 flex flex-col items-center justify-between pointer-events-auto"><a class="p-3.5 group data-[state=open]:opacity-100 opacity-50 hover:opacity-100 focus-visible:opacity-100" aria-label="Home" href="Sora.html"><span class="inline"><span class="flex h-6 w-6 items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="757" height="757" fill="none" viewBox="0 0 757 757" class="h-6 w-6" style="width: 24px; height: 24px; display: block; visibility: visible;"><path fill="currentColor" d="M328.631 0c53.141 0 101.253 21.531 136.087 56.347 15.903-4.253 32.618-6.523 49.863-6.523 106.319 0 192.508 86.189 192.508 192.508 0 17.244-2.271 33.959-6.524 49.862 34.816 34.835 56.348 82.946 56.348 136.087 0 89.075-60.499 164.018-142.647 185.986-21.969 82.147-96.91 142.646-185.985 142.646-53.14 0-101.252-21.533-136.086-56.348-15.903 4.253-32.617 6.524-49.862 6.524-106.319 0-192.508-86.19-192.509-192.509 0-17.245 2.27-33.96 6.523-49.863C21.532 429.883 0 381.771 0 328.631c0-89.074 60.497-164.017 142.645-185.985C164.613 60.498 239.556 0 328.631 0m-3.554 304.774c-13.298-49.627-57.319-80.955-98.311-69.971s-63.452 60.125-50.155 109.753q.324 1.21.677 2.411l-.028.007 13.592 50.726c13.297 49.628 57.319 80.956 98.311 69.972s63.452-60.125 50.154-109.753l-13.591-50.727-.03.008q-.295-1.217-.619-2.426m226.071-55.821c-13.298-49.627-57.319-80.955-98.311-69.972s-63.452 60.126-50.154 109.753q.323 1.21.675 2.412l-.028.007 13.593 50.727c13.298 49.627 57.319 80.955 98.311 69.972 40.992-10.985 63.452-60.126 50.155-109.753l-13.593-50.727-.029.008q-.295-1.217-.619-2.427m-278.702 97.276c6.406-1.717 12.991 2.086 14.707 8.491s-2.086 12.988-8.491 14.705c-6.405 1.716-12.988-2.085-14.705-8.49-1.716-6.405 2.085-12.99 8.489-14.706m-53.34-74.867a64.18 64.18 0 0 0 51.024 29.459 64.18 64.18 0 0 0-29.458 51.023 64.18 64.18 0 0 0-51.024-29.458 64.18 64.18 0 0 0 29.458-51.024m279.412 19.045c6.405-1.716 12.99 2.086 14.707 8.491 1.715 6.406-2.087 12.99-8.492 14.706s-12.989-2.085-14.706-8.49 2.086-12.99 8.491-14.707m-53.34-74.865A64.18 64.18 0 0 0 496.201 245a64.19 64.19 0 0 0-29.458 51.023 64.18 64.18 0 0 0-51.023-29.458 64.18 64.18 0 0 0 29.458-51.023"></path></svg></span></span><div class="sr-only">Home</div></a><div class="flex flex-col items-center gap-2"><a class="p-3.5 group data-[state=open]:opacity-100 opacity-50 hover:opacity-100 focus-visible:opacity-100" aria-label="Explore" href="Sora.html"><span class="inline group-hover:hidden group-focus-visible:hidden group-data-[state=open]:hidden"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" class="h-5 w-5" style="width: 20px; height: 20px; display: block; visibility: visible;"><path fill="currentColor" d="M10.609.406a5.75 5.75 0 0 1 2.784 0c1.08.27 2.042.964 3.528 2.005l2.925 2.05c1.123.786 1.865 1.294 2.406 1.974a5.8 5.8 0 0 1 1.012 1.946c.246.833.236 1.732.236 3.103v3.705c0 1.3.001 2.34-.067 3.178l-.03.312c-.08.719-.228 1.354-.529 1.945a5.76 5.76 0 0 1-2.514 2.513l-.255.12c-.605.259-1.26.378-2.002.439-.419.034-.888.051-1.415.06l-1.761.008H9.073l-1.761-.008a22 22 0 0 1-1.414-.06c-.744-.06-1.399-.18-2.003-.44l-.256-.119a5.76 5.76 0 0 1-2.513-2.513c-.3-.59-.45-1.226-.53-1.945l-.03-.312C.498 17.53.5 16.49.5 15.189v-3.705c0-1.371-.01-2.27.236-3.103.184-.62.47-1.202.846-1.725l.167-.22c.541-.681 1.282-1.188 2.405-1.975L7.08 2.41C8.566 1.37 9.53.675 10.608.406m2.3 1.94a3.75 3.75 0 0 0-1.816 0c-.636.159-1.252.572-2.865 1.702l-2.926 2.05c-1.216.852-1.669 1.18-1.987 1.581-.3.377-.524.808-.66 1.27-.146.491-.155 1.05-.155 2.535v3.705c0 1.335 0 2.278.06 3.015.06.724.172 1.166.348 1.512.36.706.934 1.28 1.639 1.64l.135.062c.326.14.744.233 1.379.285l.594.035c.639.026 1.42.026 2.418.026h5.854c1.332 0 2.276-.001 3.012-.061.725-.06 1.167-.171 1.513-.348a3.75 3.75 0 0 0 1.64-1.639c.176-.344.288-.786.348-1.512.06-.737.06-1.682.06-3.015v-3.705c0-1.485-.009-2.044-.154-2.535a3.8 3.8 0 0 0-.66-1.27c-.32-.4-.772-.729-1.988-1.58l-2.925-2.05c-1.613-1.13-2.23-1.544-2.865-1.703"></path><path fill="currentColor" d="M8.659 10.551c0-1.283 1.417-2.072 2.503-1.37l4.235 2.738a1.633 1.633 0 0 1 0 2.74l-4.235 2.738c-1.086.702-2.503-.087-2.503-1.37z"></path></svg></span><span class="hidden group-hover:inline group-focus-visible:inline group-data-[state=open]:inline"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" class="h-5 w-5" style="width: 20px; height: 20px; display: block; visibility: visible;"><path fill="currentColor" d="M10.608.406a5.75 5.75 0 0 1 2.784 0c1.08.27 2.043.964 3.529 2.005l2.925 2.05c1.123.786 1.864 1.293 2.405 1.973.46.578.803 1.239 1.013 1.947.247.833.236 1.73.236 3.102v3.706c0 1.3.001 2.34-.067 3.177-.07.849-.215 1.583-.559 2.258a5.75 5.75 0 0 1-2.514 2.512c-.674.344-1.408.49-2.257.56-.837.068-1.876.067-3.176.067H9.073c-1.3 0-2.338.001-3.175-.067-.85-.07-1.584-.216-2.26-.56a5.75 5.75 0 0 1-2.512-2.512c-.344-.675-.49-1.409-.56-2.258C.498 17.529.5 16.49.5 15.189v-3.706c0-1.371-.01-2.27.236-3.102A5.8 5.8 0 0 1 1.75 6.434c.54-.68 1.282-1.187 2.405-1.973L7.08 2.41C8.565 1.37 9.528.675 10.608.406m.554 8.775c-1.085-.701-2.503.087-2.503 1.37v5.476c0 1.284 1.418 2.072 2.503 1.37l4.236-2.738a1.633 1.633 0 0 0 0-2.74z"></path></svg></span><div class="sr-only">Explore</div></a><button class="p-3.5 group data-[state=open]:opacity-100 opacity-50 hover:opacity-100 focus-visible:opacity-100" aria-label="Search" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="radix-:r2:" data-state="closed"><span class="inline group-hover:hidden group-focus-visible:hidden group-data-[state=open]:hidden"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" class="h-5 w-5" style="width: 20px; height: 20px; display: block; visibility: visible;"><g clip-path="url(#a)"><path fill="currentColor" d="M10.959.959c5.522 0 10 4.477 10 10a9.96 9.96 0 0 1-2.26 6.327l5.009 5.008.068.075a1.001 1.001 0 0 1-1.407 1.407l-.075-.068-5.008-5.008a9.96 9.96 0 0 1-6.327 2.259c-5.523 0-10-4.477-10-10s4.477-10 10-10m0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16"></path></g><defs><clipPath id="a"><path fill="currentColor" d="M0 0h24v24H0z"></path></clipPath></defs></svg></span><span class="hidden group-hover:inline group-focus-visible:inline group-data-[state=open]:inline"><svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="none" viewBox="0 0 25 25" class="h-5 w-5" style="width: 20px; height: 20px; display: block; visibility: visible;"><path fill="currentColor" d="M10.959.459c5.799 0 10.5 4.7 10.5 10.5 0 2.358-.778 4.535-2.091 6.288l4.693 4.693.103.113a1.5 1.5 0 0 1-2.11 2.11l-.114-.102-4.693-4.693a10.45 10.45 0 0 1-6.288 2.09c-5.8 0-10.5-4.7-10.5-10.5 0-5.798 4.7-10.5 10.5-10.5m0 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15"></path></svg></span><div class="sr-only">Search</div></button><div class="fixed left-[calc(var(--sidebar-width)+6px)] top-0 h-0 w-[calc(100vw-var(--sidebar-width)-24px)] pointer-events-none"></div><button class="p-3.5 group data-[state=open]:opacity-100 opacity-50 hover:opacity-100 focus-visible:opacity-100" aria-label="Activity" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="radix-:r3:" data-state="closed"><span class="inline"><span class="relative inline-block"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" class="h-5 w-5" style="width: 20px; height: 20px; display: block; visibility: visible;"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 3H6v5.5a6 6 0 0 0 12 0zM18 5h2.5a1 1 0 0 1 1 1v1.5a3 3 0 0 1-3 3H18M6 5H3.5a1 1 0 0 0-1 1v1.5a3 3 0 0 0 3 3H6M7 20v-1.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1M12 17.5v-3"></path></svg></span></span><div class="sr-only">Activity</div></button><a class="p-3.5 group data-[state=open]:opacity-100" aria-label="Drafts" href="https://sora.chatgpt.com/drafts"><span class="inline group-hover:hidden group-focus-visible:hidden group-data-[state=open]:hidden"><div class="relative" style="width: 20px; height: 20px;"><svg class="opacity-50" width="27" height="27" viewBox="0 0 27 27" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 20px; height: 20px; display: block; visibility: visible;"><circle cx="13.25" cy="13.25" r="12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 8"></circle><path d="M9.84961 9.9774C9.85006 9.00773 10.9175 8.42235 11.7288 8.9467L16.7897 12.2178C17.5363 12.7004 17.5362 13.7981 16.7897 14.2808L11.7288 17.5535C10.9174 18.0778 9.84961 17.4912 9.84961 16.5212V9.9774Z" fill="white"></path></svg></div></span><span class="hidden group-hover:inline group-focus-visible:inline group-data-[state=open]:inline"><div class="relative" style="width: 20px; height: 20px;"><svg width="27" height="27" viewBox="0 0 27 27" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 20px; height: 20px; display: block; visibility: visible;"><circle cx="13.25" cy="13.25" r="12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 8"></circle><path d="M9.84961 9.9774C9.85006 9.00773 10.9175 8.42235 11.7288 8.9467L16.7897 12.2178C17.5363 12.7004 17.5362 13.7981 16.7897 14.2808L11.7288 17.5535C10.9174 18.0778 9.84961 17.4912 9.84961 16.5212V9.9774Z" fill="white"></path></svg></div></span><div class="sr-only">Drafts</div></a><a class="p-3.5 group data-[state=open]:opacity-100" aria-label="Profile" aria-current="page" href="profile.html"><span class="inline"><div class="rounded-full h-5 w-5"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="none" viewBox="0 0 26 26" class="h-full w-full" aria-hidden="true" style="width: 20px; height: 20px; display: block; visibility: visible;"><path fill="currentColor" d="M23.607 13c0-5.858-4.749-10.607-10.607-10.607S2.393 7.142 2.393 13c0 3.146 1.37 5.97 3.545 7.913A9.1 9.1 0 0 1 13 17.567a9.1 9.1 0 0 1 7.06 3.346A10.58 10.58 0 0 0 23.607 13M13 19.71a6.97 6.97 0 0 0-5.323 2.464A10.56 10.56 0 0 0 13 23.607c1.94 0 3.756-.523 5.32-1.433A6.96 6.96 0 0 0 13 19.71m2.956-9.126a2.956 2.956 0 1 0-5.912 0 2.956 2.956 0 0 0 5.912 0M25.75 13c0 7.042-5.708 12.75-12.75 12.75S.25 20.042.25 13 5.958.25 13 .25 25.75 5.958 25.75 13m-7.652-2.416a5.098 5.098 0 1 1-10.196 0 5.098 5.098 0 0 1 10.196 0"></path></svg></div></span><div class="sr-only">Profile</div></a></div><button class="p-3.5 group data-[state=open]:opacity-100 opacity-50 hover:opacity-100 focus-visible:opacity-100" aria-label="Settings" type="button" id="radix-:r4:" aria-haspopup="menu" aria-expanded="false" data-state="closed"><span class="inline"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" class="h-5 w-5" style="width: 20px; height: 20px; display: block; visibility: visible;"><path fill="currentColor" d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12"></path><path fill="currentColor" d="M13.3 12a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0M17.3 12a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0M9.3 12a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0"></path></svg></span><div class="sr-only">Settings</div></button></div>
+
+<div class="content-column">
+  <div class="page profile-main">
+    <div class="topbar">
+      <button class="invites-pill" type="button">6 invites</button>
+      <button class="settings-btn" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 2.5v2.1M12 19.4v2.1M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2.5 12h2.1M19.4 12h2.1M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/>
+          <circle cx="12" cy="12" r="6.4" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="12" cy="12" r="2.3" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+    <hr class="top-rule">
+
+    <div class="avatar-section">
+      <div class="avatar-wrap">
+        <div class="avatar-circle">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="39" y="4" width="19" height="19" rx="4.5" fill="#02A9DB" transform="rotate(45 48.5 13.5)"/>
+            <path fill="#02A9DB" stroke="#02A9DB" stroke-width="1" stroke-linejoin="round" d="M8 46L24 31L37 42L50 30L63 42L76 31L92 46V50L50 85L8 50Z"/>
+          </svg>
+        </div>
+        <div class="edit-badge">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#ffffff" d="m20.71 7.04-2.75-2.75a1 1 0 0 0-1.41 0l-1.83 1.83 4.16 4.16 1.83-1.83a1 1 0 0 0 0-1.41zM3 17.25V21h3.75L17.81 9.94l-4.16-4.16z"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat"><div class="stat-number" id="postStat">0</div><div class="stat-label">Posts</div></div>
+        <div class="stat"><div class="stat-number" id="likeStat">0</div><div class="stat-label">Likes</div></div>
+        <div class="stat"><div class="stat-number">0</div><div class="stat-label">Followers</div></div>
+      </div>
+
+      <div class="actions-row">
+        <button class="action-btn" type="button" id="shareProfileBtn">Share</button>
+        <button class="action-btn" type="button" id="createVideoBtn">Create video</button>
+      </div>
+    </div>
+
+    <!-- Prototype tabs: Posts / Drafts / Likes. No Cameos. -->
+    <div class="tabs-row" role="tablist" aria-label="Profile sections">
+      <button class="tab active" id="tab-posts" data-tab="posts" type="button" role="tab">Posts <span id="postTabCount">0</span></button>
+      <button class="tab" id="tab-drafts" data-tab="drafts" type="button" role="tab">Drafts <span id="draftTabCount">0</span></button>
+      <button class="tab" id="tab-likes" data-tab="likes" type="button" role="tab">Likes <span id="likeTabCount">0</span></button>
+    </div>
+    <hr class="tabs-rule">
+
+    <section class="tab-panel" id="panel-posts"></section>
+    <section class="tab-panel" id="panel-drafts" hidden></section>
+    <section class="tab-panel" id="panel-likes" hidden></section>
+  </div>
+</div>
+
+<!-- Create / draft editor -->
+<div class="modal-backdrop" id="editorModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="modal-head">
+      <h3 id="editorTitle">Create video</h3>
+      <button class="icon-btn" id="closeEditor" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="editor-layout">
+        <div>
+          <div class="video-stage" id="editorStage">
+            <div class="file-drop" id="fileDrop">
+              <strong>Add a video</strong>
+              <span>Choose a local video file to save it as a draft.</span>
+            </div>
+          </div>
+          <input id="videoInput" type="file" accept="video/*">
+        </div>
+        <div class="editor-side">
+          <label for="descriptionInput">Description</label>
+          <textarea id="descriptionInput" placeholder="Describe your video..."></textarea>
+          <div class="editor-actions">
+            <button class="btn" id="saveDraftBtn" type="button" disabled>Save draft</button>
+            <button class="btn primary" id="postNowBtn" type="button" disabled>Post</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Draft editor / post flow -->
+<div class="modal-backdrop" id="draftModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Edit draft</h3>
+      <button class="icon-btn" id="closeDraft" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="editor-layout">
+        <div class="video-stage"><video id="draftVideo" controls playsinline></video></div>
+        <div class="editor-side">
+          <label for="draftDescription">Description</label>
+          <textarea id="draftDescription" placeholder="Describe your video..."></textarea>
+          <div class="editor-actions">
+            <button class="btn danger" id="deleteDraftBtn" type="button">Delete</button>
+            <button class="btn" id="updateDraftBtn" type="button">Save</button>
+            <button class="btn primary" id="postDraftBtn" type="button">Post</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Posted video viewer -->
+<div class="modal-backdrop viewer" id="viewerModal" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Post</h3>
+      <button class="icon-btn" id="closeViewer" aria-label="Close">✕</button>
+    </div>
+    <div class="viewer-body">
+      <div class="viewer-video"><video id="viewerVideo" controls playsinline></video></div>
+      <div class="viewer-info">
+        <div class="viewer-description" id="viewerDescription"></div>
+        <div class="social-row">
+          <button class="social-btn" id="viewerLikeBtn" type="button">♡ Like <span id="viewerLikeCount">0</span></button>
+        </div>
+        <div class="comments">
+          <h4>Comments</h4>
+          <div class="comment-list" id="commentList"></div>
+          <form class="comment-form" id="commentForm">
+            <input id="commentInput" placeholder="Add a comment..." autocomplete="off">
+            <button class="social-btn" type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+  const API = "/api";
+  const $ = id => document.getElementById(id);
+  const escapeHtml = (s = "") => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));
+  const emptyState = () => ({ drafts: [], posts: [], likedIds: [] });
+  let state = emptyState();
+  let activeDraftId = null, activePostId = null, editorObjectUrl = null;
+  let initialized = false;
+
+  function getUserId() {
+    let id = localStorage.getItem("sora_public_user_id");
+    if (!id) { id = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2); localStorage.setItem("sora_public_user_id", id); }
+    return id;
+  }
+  const userId = getUserId();
+  const toast = msg => { const t=$("toast"); if(!t)return; t.textContent=msg; t.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("show"),1800); };
+  async function api(path, opts={}) { const r=await fetch(API+path,opts); if(!r.ok){let e={};try{e=await r.json()}catch{} throw new Error(e.error||`Request failed (${r.status})`)} return r.status===204?null:r.json(); }
+  const urlFor = e => e?.videoUrl || "";
+
+  async function loadState(){
+    const mine=await api(`/entries?ownerId=${encodeURIComponent(userId)}&viewerId=${encodeURIComponent(userId)}`);
+    const publicPosts=await api(`/posts?viewerId=${encodeURIComponent(userId)}`);
+    state=emptyState();
+    state.drafts=(mine.entries||[]).filter(e=>e.status==='draft');
+    state.posts=(mine.entries||[]).filter(e=>e.status==='post');
+    state.likedIds=(publicPosts.posts||[]).filter(e=>e.liked).map(e=>e.id);
+    initialized=true; renderAll();
+  }
+  function updateCounts(){ $("postStat").textContent=state.posts.length; $("postTabCount").textContent=state.posts.length; $("draftTabCount").textContent=state.drafts.length; $("likeTabCount").textContent=state.likedIds.length; $("likeStat").textContent=state.likedIds.length; }
+  const playIcon=()=>'<span class="play-chip"><svg viewBox="0 0 24 24" fill="none"><path d="M9 7.2v9.6c0 .7.8 1.1 1.4.7l7-4.8a.85.85 0 0 0 0-1.4l-7-4.8C9.8 6.1 9 6.5 9 7.2Z" fill="white"/></svg></span>';
+  function renderPosts(){
+    const panel=$("panel-posts");
+    if(!state.posts.length){panel.innerHTML=`<div class="empty-panel"><div class="empty-icon">＋</div><h2>No posts yet</h2><p>Your posted videos will appear here.</p><button class="create-btn" type="button" data-create>Create video</button></div>`;panel.querySelector("[data-create]").onclick=openCreate;return;}
+    panel.innerHTML=`<p class="count-note">${state.posts.length} posted video${state.posts.length===1?'':'s'}</p><div class="media-grid">${state.posts.map(p=>`<article class="media-card post-card" data-id="${p.id}"><video src="${urlFor(p)}" muted preload="metadata" playsinline></video>${playIcon()}<div class="card-gradient"><div class="card-title">${escapeHtml(p.description||"Untitled video")}</div></div></article>`).join('')}</div>`;
+    panel.querySelectorAll('.post-card').forEach(c=>c.onclick=()=>openViewer(c.dataset.id));
+  }
+  function renderDrafts(){
+    const panel=$("panel-drafts");
+    if(!state.drafts.length){panel.innerHTML=`<div class="empty-panel"><div class="empty-icon">＋</div><h2>No drafts</h2><p>You have no saved drafts.</p><button class="create-btn" type="button" data-create>Create video</button></div>`;panel.querySelector("[data-create]").onclick=openCreate;return;}
+    panel.innerHTML=`<p class="count-note">${state.drafts.length} draft${state.drafts.length===1?'':'s'}</p><div class="media-grid">${state.drafts.map(d=>`<article class="media-card draft-card" data-id="${d.id}"><video src="${urlFor(d)}" muted preload="metadata" playsinline></video><span class="draft-badge">Draft</span>${playIcon()}<div class="card-gradient"><div class="card-title">${escapeHtml(d.description||"Untitled draft")}</div></div></article>`).join('')}</div>`;
+    panel.querySelectorAll('.draft-card').forEach(c=>c.onclick=()=>openDraft(c.dataset.id));
+  }
+  async function renderLikes(){
+    const publicPosts=(await api(`/posts?viewerId=${encodeURIComponent(userId)}`)).posts||[];
+    const liked=publicPosts.filter(p=>p.liked); state.likedIds=liked.map(p=>p.id);
+    const panel=$("panel-likes");
+    if(!liked.length){panel.innerHTML=`<div class="empty-panel"><div class="empty-icon">♡</div><h2>No liked posts</h2><p>Videos you like will appear here.</p></div>`;return;}
+    panel.innerHTML=`<p class="count-note">${liked.length} liked video${liked.length===1?'':'s'}</p><div class="media-grid">${liked.map(p=>`<article class="media-card post-card" data-id="${p.id}"><video src="${urlFor(p)}" muted preload="metadata" playsinline></video>${playIcon()}<div class="card-gradient"><div class="card-title">${escapeHtml(p.description||"Untitled video")}</div></div></article>`).join('')}</div>`;
+    panel.querySelectorAll('.post-card').forEach(c=>c.onclick=()=>openViewer(c.dataset.id));
+  }
+  function renderAll(){if(!initialized)return;updateCounts();renderPosts();renderDrafts();renderLikes();}
+  function switchTab(name){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));document.querySelectorAll('.tab-panel').forEach(p=>p.hidden=p.id!==`panel-${name}`);if(name==='likes')renderLikes();}
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
+  const showModal=id=>{$(id).classList.add('open');$(id).setAttribute('aria-hidden','false')};
+  const hideModal=id=>{$(id).classList.remove('open');$(id).setAttribute('aria-hidden','true')};
+  function resetCreate(){activeDraftId=null;$("descriptionInput").value="";$("editorStage").innerHTML=`<div class="file-drop" id="fileDrop"><strong>Add a video</strong><span>Choose a local video file. It is automatically saved as a draft.</span></div>`;$("saveDraftBtn").disabled=true;$("postNowBtn").disabled=true;bindFileDrop();if(editorObjectUrl){URL.revokeObjectURL(editorObjectUrl);editorObjectUrl=null;}}
+  function bindFileDrop(){const d=$("fileDrop");if(!d)return;d.onclick=()=>$("videoInput").click();d.ondragover=e=>{e.preventDefault();d.style.background="#171719"};d.ondragleave=()=>d.style.background="";d.ondrop=e=>{e.preventDefault();d.style.background="";if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])};}
+  async function handleFile(file){
+    if(!file.type.startsWith('video/'))return toast('Please choose a video file.');
+    try{
+      const fd=new FormData();fd.append('ownerId',userId);fd.append('description','');fd.append('video',file,file.name);
+      const out=await api('/drafts',{method:'POST',body:fd}); activeDraftId=out.entry.id; editorObjectUrl=URL.createObjectURL(file); $("editorStage").innerHTML=`<video src="${editorObjectUrl}" controls autoplay muted playsinline></video>`;$("saveDraftBtn").disabled=false;$("postNowBtn").disabled=false;await loadState();toast('Draft auto-saved to the shared server');
+    }catch(e){console.error(e);toast(e.message||'Could not upload that video.');}
+  }
+  $("videoInput").onchange=e=>{if(e.target.files[0])handleFile(e.target.files[0]);e.target.value=""};
+  let editorAutosaveTimer=null;
+  $("descriptionInput").oninput=()=>{clearTimeout(editorAutosaveTimer);editorAutosaveTimer=setTimeout(async()=>{if(!activeDraftId)return;try{await api(`/drafts/${activeDraftId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({ownerId:userId,description:$('descriptionInput').value.trim()})});await loadState();}catch(e){toast(e.message)}},450)};
+  function openCreate(){resetCreate();showModal('editorModal')};$("createVideoBtn").onclick=openCreate;$("closeEditor").onclick=()=>hideModal('editorModal');
+  async function updateEntryFromEditor(postNow=false){if(!activeDraftId)return;const desc=$("descriptionInput").value.trim();try{await api(`/drafts/${activeDraftId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({ownerId:userId,description:desc})});if(postNow)await api(`/drafts/${activeDraftId}/publish`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ownerId:userId,description:desc})});await loadState();hideModal('editorModal');if(postNow)switchTab('posts');toast(postNow?'Video posted publicly':'Draft saved');}catch(e){toast(e.message)}}
+  $("saveDraftBtn").onclick=()=>updateEntryFromEditor(false);$("postNowBtn").onclick=()=>updateEntryFromEditor(true);
+  function openDraft(id){const d=state.drafts.find(x=>x.id===id);if(!d)return;activeDraftId=id;$("draftVideo").src=urlFor(d);$("draftDescription").value=d.description||"";showModal('draftModal')};$("closeDraft").onclick=()=>hideModal('draftModal');
+  let draftAutosaveTimer=null;$("draftDescription").oninput=()=>{clearTimeout(draftAutosaveTimer);draftAutosaveTimer=setTimeout(async()=>{const d=state.drafts.find(x=>x.id===activeDraftId);if(!d)return;try{await api(`/drafts/${activeDraftId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({ownerId:userId,description:$("draftDescription").value.trim()})});await loadState();}catch(e){}},450)};
+  $("updateDraftBtn").onclick=async()=>{if(!activeDraftId)return;try{await api(`/drafts/${activeDraftId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({ownerId:userId,description:$("draftDescription").value.trim()})});await loadState();toast('Draft updated')}catch(e){toast(e.message)}};
+  $("deleteDraftBtn").onclick=async()=>{if(!activeDraftId)return;try{await api(`/drafts/${activeDraftId}`,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({ownerId:userId})});activeDraftId=null;await loadState();hideModal('draftModal');toast('Draft deleted')}catch(e){toast(e.message)}};
+  $("postDraftBtn").onclick=async()=>{if(!activeDraftId)return;try{await api(`/drafts/${activeDraftId}/publish`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ownerId:userId,description:$("draftDescription").value.trim()})});activeDraftId=null;await loadState();hideModal('draftModal');switchTab('posts');toast('Video posted publicly')}catch(e){toast(e.message)}};
+  async function openViewer(id){const all=(await api(`/posts?viewerId=${encodeURIComponent(userId)}`)).posts||[];const p=all.find(x=>x.id===id);if(!p)return;activePostId=id;$("viewerVideo").src=urlFor(p);$("viewerDescription").textContent=p.description||"";$("viewerLikeCount").textContent=p.likes||0;$("viewerLikeBtn").classList.toggle('liked',!!p.liked);$("viewerLikeBtn").firstChild.textContent=p.liked?'♥ ':'♡ ';renderComments(p);showModal('viewerModal')}
+  function renderComments(p){$("commentList").innerHTML=(p.comments||[]).length?p.comments.map(c=>`<div class="comment-item">${escapeHtml(typeof c==='string'?c:c.text||'')}</div>`).join(''):`<div class="comment-item" style="color:#777">No comments yet.</div>`}
+  $("viewerLikeBtn").onclick=async()=>{if(!activePostId)return;try{await api(`/posts/${activePostId}/like`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId})});await openViewer(activePostId);await loadState()}catch(e){toast(e.message)}};
+  $("commentForm").onsubmit=async e=>{e.preventDefault();const text=$("commentInput").value.trim();if(!text||!activePostId)return;try{await api(`/posts/${activePostId}/comments`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId,text})});$("commentInput").value='';await openViewer(activePostId)}catch(e){toast(e.message)}};
+  $("closeViewer").onclick=()=>hideModal('viewerModal');
+  $("shareProfileBtn").onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('Profile link copied')}catch{toast('Profile link ready to share')}};
+  document.querySelectorAll('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-backdrop.open').forEach(m=>m.classList.remove('open'))});
+  async function boot(){try{await loadState()}catch(e){console.error(e);initialized=true;renderAll();toast('Connect this page through the Sora shared server.')}}
+  bindFileDrop();boot();setInterval(()=>loadState().catch(()=>{}),3000);
+})();
+</script>
+
+</main>
+</body>
+</html>
